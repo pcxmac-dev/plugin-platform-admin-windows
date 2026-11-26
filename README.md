@@ -77,6 +77,12 @@ How a boot task differs from the startups at your logon:
   its admin page still reads everything, and says so of each change; register, start, stop and remove boot tasks from
   the platform at your logon, or from the command line.
 
+## What it needs of a machine
+
+Since 0.4.3 it says so in `NEEDS` (liminal-libs 1.103.0's `needs`): Windows, required, and a desktop for its
+changes (Windows asks there, UAC), a part. On a Linux or a Mac its `not_for_here()` says why in its own words, its
+status asks nothing and its setup changes nothing, and a platform that judges needs leaves it out of its list.
+
 ## From the command line
 
 ```

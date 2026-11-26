@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.3 (2026-11-26)
+
+What it needs of a machine, said for the platform (Monday list item 19, part two; the user, 2026-11-18: a plugin whose
+needs this machine cannot meet is not shown in the list on the left). `NEEDS` (liminal-libs 1.103.0's `needs`, read
+by name and never called): Windows, required ("it administers Windows: its services, scheduled tasks and rights"), and
+a desktop, a part ("its changes: Windows asks on a desktop (UAC)"). A platform that judges needs leaves it out of its
+list on a Linux and shades it on Connections' Plugins tab; on Windows without a desktop (a boot task's platform) it
+stays, its changes said unavailable. Its base's rows are read through `getattr` alone, so an older library loads it as
+before, and the floor stays at liminal-libs 1.49.0.
+
+- **Not for a Linux or a Mac, in its own words** (`not_for_here()`): "Windows administration is Windows' own, and this
+  machine runs Linux". Its status then asks nothing (`applies` False, the Admin base's), and its setup changes
+  nothing. Before, it said "not present" there, as on a Windows whose PowerShell could not be found. A test names the
+  system (`system=`, as Hyper-V's).
+- Tests: `tests/test_needs.py`: the getattr idiom by ast, its two rows, `not_for_here()` on each system, its status
+  and setup off Windows asking nothing, the library's own check of the rows, and their judgement against the library's
+  recorded machines (met on every Windows, not for any Linux, the desktop alone unavailable on a Windows with none).
+  `tests/test_plugin.py`'s plugin is on Windows unless a test says otherwise.
+
 ## 0.4.2 (2026-11-24)
 
 The command line's `run` asks Windows (UAC) only when `--elevated` is its first word (the review's finding PLT-H1,

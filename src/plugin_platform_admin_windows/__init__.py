@@ -45,6 +45,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 from liminal_libs import web
@@ -54,7 +55,8 @@ from liminal_libs.machines.windows import ELEVATE_VAR, PowerShell, is_elevated, 
 
 from .apis import APIS
 
-__version__ = "0.4.2"
+__version__ = "0.4.3"
+SYSTEMS = {"linux": "Linux", "darwin": "macOS"}  # a system it is not for, by name (not_for_here)
 TASKS = {"charts": "LiminalCharts", "integrator": "LiminalIntegrator", "login": "LiminalLogin", "platform": "LiminalPlatform"}
 VERBS = {"start": "Start-Service", "stop": "Stop-Service", "restart": "Restart-Service"}
 TASK_VERBS = {"run": "Start-ScheduledTask", "end": "Stop-ScheduledTask", "enable": "Enable-ScheduledTask", "disable": "Disable-ScheduledTask"}
@@ -144,16 +146,30 @@ class WindowsAdminPlugin(Admin):
     # service stopped, a boot task registered or removed, with no prompt. The setup and the command line call their
     # code directly, not through an ask; its reads are asked by anyone.
     PAGE_ONLY_HOOKS = ("service", "startup", "register", "unregister")
+    # What it needs of a machine (0.4.3; liminal_libs.needs, 1.103.0, read by name and never called): Windows, and a
+    # desktop for the changes Windows asks you about. Its base's rows are read through getattr alone, so a library
+    # before 1.103.0 loads it as before.
+    NEEDS = (*getattr(Admin, "NEEDS", ()),
+             ("kernel", "windows", "required", "it administers Windows: its services, scheduled tasks and rights"),
+             ("desktop", "yes", "part", "its changes: Windows asks on a desktop (UAC)"))
 
     def __init__(self, powershell: PowerShell | None = None, env=None, elevated=None, apps=None, logs: Path | None = None,
-                 python: str | None = None, listening=None):
+                 python: str | None = None, listening=None, system: str | None = None):
         self.ps = powershell if powershell is not None else PowerShell()
+        self._system = sys.platform if system is None else system  # a test's; this machine's otherwise
         self._env = env
         self._elevated = elevated  # a test's answer; None: Windows'
         self._apps = apps  # a test's boot apps; None: the library's (the platform, the apps inheriting it)
         self._logs = logs  # a test's logs folder; None: the platform's
         self._python = python  # a test's Python; None: this one
         self._listening = listening or web.listening  # whether something answers at a port (a test's stand-in)
+
+    def not_for_here(self) -> str:
+        """Why this machine is not one it is for (0.4.3): "" on Windows; elsewhere its status and setup ask nothing and
+        change nothing, and the platform leaves it out of its list."""
+        if self._system.startswith(("win32", "cygwin")):
+            return ""
+        return f"Windows administration is Windows' own, and this machine runs {SYSTEMS.get(self._system, self._system)}"
 
     def present(self) -> bool:
         return self.ps.here

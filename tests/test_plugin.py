@@ -84,10 +84,12 @@ class FakeWindows:
         return 0, "ran\r\n", ""
 
 
-def plugin(fake, elevated=False, env=None, apps=(), logs=Path("logs"), answering=(), interactive=None):
-    """The plugin through the stand-in; its boot apps the test's (none by default: nothing of the platform imported)."""
+def plugin(fake, elevated=False, env=None, apps=(), logs=Path("logs"), answering=(), interactive=None, system="win32"):
+    """The plugin through the stand-in; its boot apps the test's (none by default: nothing of the platform imported);
+    on Windows unless `system` says otherwise (0.4.3: elsewhere it is not for the machine)."""
     return WindowsAdminPlugin(PowerShell(runner=fake, env=env or {}, interactive=interactive), env=env or {}, elevated=elevated,
-                              apps=list(apps), logs=logs, python=sys.executable, listening=lambda port: port in answering)
+                              apps=list(apps), logs=logs, python=sys.executable, listening=lambda port: port in answering,
+                              system=system)
 
 
 PLATFORM = BootApp("platform", "Liminal Platform", "liminal_platform", 8775, PLATFORM_APP, "C:\\data\\platform\\logs\\platform.log")
